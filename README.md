@@ -2,7 +2,21 @@
 
 boDgo es un programa de gestión de arriendos para Windows: clientes, inventario, cotizaciones, arriendos, pagos, devoluciones e incidentes. Funciona en un solo equipo, con una base de datos MariaDB local, y no necesita internet salvo para descargar MariaDB durante la instalación.
 
-Este repositorio publica solo el ejecutable (app.exe) en la sección Releases.
+Este repositorio publica solo el ejecutable (app.exe) en la sección Releases. Cada release incluye el archivo SHA256SUMS.txt y un enlace al análisis de VirusTotal del mismo app.exe.
+
+## Verificar la descarga
+
+Antes de ejecutar app.exe, compruebe que es idéntico al publicado. En PowerShell, dentro de la carpeta donde lo guardó:
+
+```
+Get-FileHash .\app.exe -Algorithm SHA256
+```
+
+El valor de Hash debe ser igual al que aparece en SHA256SUMS.txt y en las notas del release. Si no coincide, no lo ejecute y descárguelo de nuevo desde Releases.
+
+El enlace de VirusTotal de cada release muestra el análisis de ese mismo hash. Puede comprobarlo buscando el hash en https://www.virustotal.com.
+
+Windows puede mostrar el aviso "Windows protegió su PC" porque app.exe no tiene firma digital. Si el hash coincide, elija "Más información" y luego "Ejecutar de todas formas".
 
 ## Requisitos
 
@@ -45,13 +59,41 @@ Abra http://127.0.0.1:8080 en el navegador e ingrese con el email y la clave del
 
 Si app.exe indica que el puerto 127.0.0.1:8080 está ocupado, cierre las otras ventanas de app.exe y vuelva a abrirlo.
 
+## Actualizar a una versión nueva
+
+1. Cierre la ventana de app.exe.
+2. Descargue el app.exe nuevo, verifique su hash y reemplace el anterior en la misma carpeta.
+3. En PowerShell, dentro de esa carpeta, ejecute:
+
+   ```
+   .\app.exe actualizar
+   ```
+
+4. Revise los cambios que muestra, escriba si y vuelva a abrir app.exe.
+
+La base se respalda en Documentos\bodgo-respaldos antes de cualquier cambio.
+
 ## Respaldos
 
 Mientras app.exe está abierto, boDgo respalda la base arriendos una vez al día en la carpeta Documentos\bodgo-respaldos del usuario de Windows. Se conservan los 14 respaldos más recientes. Cada respaldo es un archivo .sql que MariaDB puede restaurar.
 
+## Boleta electrónica
+
+boDgo puede emitir boletas por OpenFactura (Haulmer). Requiere un plan de OpenFactura, la firma electrónica del negocio y conexión a internet al emitir. Un admin pega la clave API en Ajustes > Boleta electrónica y elige el ambiente Prueba o Producción. Desde ese momento, al registrar un pago aparece la opción Emitir boleta: boDgo emite una boleta por el monto del pago, con IVA incluido, y guarda su folio y su PDF. Sin clave, o sin internet, el pago se registra con el número de una boleta, factura o voucher emitido por fuera.
+
 ## Subcomandos
 
 Todos se ejecutan en PowerShell, dentro de la carpeta de app.exe.
+
+```
+.\app.exe actualizar
+```
+Iguala la base arriendos con la versión de app.exe. Pide la clave de root. Si app.exe es más nuevo que la base, muestra los cambios por aplicar y pide escribir si. Si app.exe es más antiguo, muestra cada cambio por deshacer, del más nuevo al más antiguo, con los datos que se pierden, y pide escribir si en cada uno; al responder otra cosa se detiene. Antes de modificar la base guarda un respaldo en Documentos\bodgo-respaldos. app.exe no abre mientras la base y el programa no coincidan.
+
+```
+.\app.exe version
+```
+Muestra la versión de app.exe, por ejemplo boDgo 1.1.0.
 
 ```
 .\app.exe verificar-db
@@ -70,4 +112,4 @@ Requiere PowerShell como administrador. Respalda la base arriendos en Documentos
 
 ## Datos
 
-Todos los datos quedan en el equipo, en MariaDB. boDgo no envía información a ningún servidor externo.
+Todos los datos quedan en el equipo, en MariaDB. boDgo no envía información a ningún servidor externo, con dos excepciones: la descarga de MariaDB desde archive.mariadb.org durante instalar-db y, solo si un admin configura la boleta electrónica, el envío a OpenFactura del monto y el número de arriendo de cada boleta que se emite, sin datos del cliente.
